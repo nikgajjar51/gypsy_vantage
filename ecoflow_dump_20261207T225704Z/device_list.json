@@ -1,0 +1,38 @@
+{
+  "code": "0",
+  "message": "Success",
+  "data": [
+    {
+      "sn": "R351ZAB4HFCR0145",
+      "deviceName": "VDO B",
+      "online": 1,
+      "productName": "DELTA 2 Max"
+    },
+    {
+      "sn": "R351ZAB4HFCR0221",
+      "deviceName": "SND A",
+      "online": 0,
+      "productName": "DELTA 2 Max"
+    },
+    {
+      "sn": "R351ZAB4HFCR0246",
+      "deviceName": "VDO A",
+      "online": 0,
+      "productName": "DELTA 2 Max"
+    },
+    {
+      "sn": "R351ZAB4HFCR0324",
+      "deviceName": "SND B",
+      "online": 1,
+      "productName": "DELTA 2 Max"
+    },
+    {
+      "sn": "R351ZAB4HG591141",
+      "deviceName": "Comms Cart",
+      "online": 1,
+      "productName": "DELTA 2 Max"
+    }
+  ],
+  "eagleEyeTraceId": "",
+  "tid": ""
+}

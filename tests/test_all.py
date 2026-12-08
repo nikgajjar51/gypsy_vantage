@@ -109,7 +109,40 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual(by["SND A"]["state"], "offline")
         self.assertIsNone(by["SND A"]["age_s"])             # never seen live
         self.assertIsNotNone(by["SND B"]["age_s"])
-        self.assertIn("GYPSY", html)
+        self.assertIn("Cart power", html)
+
+
+class ManualRefresh(unittest.TestCase):
+    def _units(self):
+        return [{"sn": sn, "label": k, "role": "sound", "set": k[-1], "enabled": True}
+                for k, sn in SN.items()]
+
+    def test_refresh_polls_now_then_respects_cooldown(self):
+        p = Poller(FakeClient(), self._units(), poll_seconds=60, min_refresh_gap=0.3)
+        p.start()
+        time.sleep(0.5)                       # first poll done; poller now sleeping
+        before = p.poll_count
+        self.assertTrue(p.request_refresh())  # wakes it and waits for the new poll
+        self.assertGreater(p.poll_count, before)
+        self.assertFalse(p.request_refresh()) # immediate second press: inside cooldown
+        p.stop()
+
+    def test_refresh_endpoint(self):
+        import threading
+        p = Poller(FakeClient(), self._units(), poll_seconds=60, min_refresh_gap=0.3)
+        p.start()
+        time.sleep(0.5)
+        srv = make_server(p, "127.0.0.1", 0)
+        port = srv.server_address[1]
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            req = urllib.request.Request(f"http://127.0.0.1:{port}/api/refresh", method="POST")
+            data = json.loads(urllib.request.urlopen(req).read())
+        finally:
+            srv.shutdown()
+            p.stop()
+        self.assertTrue(data["refreshed"])
+        self.assertEqual(len(data["units"]), 4)
 
 
 if __name__ == "__main__":

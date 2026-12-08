@@ -1,10 +1,40 @@
 {
   "_note": "Serial number = the physical unit's permanent identity. label/role/set describe the JOB it is doing now; edit these when crew swap units between carts. Pairing (set A = SND A + VDO A, set B = SND B + VDO B) is an assumption from the names.",
   "units": [
-    {"sn": "R351ZAB4HFCR0221", "label": "SND A", "role": "sound", "set": "A", "enabled": true},
-    {"sn": "R351ZAB4HFCR0246", "label": "VDO A", "role": "video", "set": "A", "enabled": true},
-    {"sn": "R351ZAB4HFCR0324", "label": "SND B", "role": "sound", "set": "B", "enabled": true},
-    {"sn": "R351ZAB4HFCR0145", "label": "VDO B", "role": "video", "set": "B", "enabled": true},
-    {"sn": "R351ZAB4HG591141", "label": "Comms Cart", "role": "comms", "set": null, "enabled": false}
+    {
+      "sn": "R351ZAB4HFCR0221",
+      "label": "Sound A Cart",
+      "role": "sound",
+            "set": null,
+      "enabled": true
+    },
+    {
+      "sn": "R351ZAB4HFCR0246",
+      "label": "Video A Cart",
+      "role": "video",
+            "set": null,
+      "enabled": true
+    },
+    {
+      "sn": "R351ZAB4HFCR0324",
+      "label": "Sound B Cart",
+      "role": "sound",
+            "set": null,
+      "enabled": true
+    },
+    {
+      "sn": "R351ZAB4HFCR0145",
+      "label": "Video B Cart",
+      "role": "video",
+            "set": null,
+      "enabled": true
+    },
+    {
+      "sn": "R351ZAB4HG591141",
+      "label": "Comms Cart",
+      "role": "comms",
+      "set": null,
+      "enabled": false
+    }
   ]
 }

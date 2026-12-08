@@ -2,64 +2,107 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gypsy · Cart power</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ececec" media="(prefers-color-scheme: light)">
+<title>Cart power</title>
 <style>
+  /* Look: gear labels and gaffer tape. Plain type, hard edges, a tape stripe down the
+     left of each unit (hatched when the unit is not reporting), LED-style 10-segment gauge. */
   :root {
-    --bg:#0e1116; --panel:#161b22; --line:#262d38; --text:#e8edf4; --muted:#8793a4;
-    --charging:#3aa0ff; --battery:#f5a524; --full:#2ecc71; --idle:#7a8aa0;
-    --dead:#ff4d4f; --offline:#5b6675; --connecting:#5b6675;
+    --bg:#ececec; --ink:#111; --dim:#585858; --rule:#c4c4c4; --off:#7d7d7d;
+    --full:#0a8a3c; --charge:#a86300; --dead:#c41e1e; --battery:#111; --idle:#585858;
+    --font: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow",
+            "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#000; --ink:#f2f2f2; --dim:#a0a0a0; --rule:#363636; --off:#707070;
+            --full:#35d07f; --charge:#ffb300; --dead:#ff453a; --battery:#f2f2f2; --idle:#a0a0a0; }
   }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text);
-         font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  header { display:flex; align-items:baseline; justify-content:space-between;
-           padding:18px 24px 6px; }
-  h1 { margin:0; font-size:20px; letter-spacing:.04em; }
-  #updated { color:var(--muted); font-size:13px; }
-  #banner { margin:8px 24px 0; padding:10px 14px; border-radius:8px; display:none;
-            background:#3a2a10; color:#ffd58a; border:1px solid #6b4a14; font-size:14px; }
-  #banner.bad { background:#3a1517; color:#ffb3b5; border-color:#7a2a2d; }
-  main { padding:8px 24px 32px; }
-  .set { margin-top:18px; }
-  .set h2 { margin:0 0 8px; font-size:13px; font-weight:600; color:var(--muted);
-            text-transform:uppercase; letter-spacing:.12em; }
-  .pair { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
-  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px;
-          padding:16px 18px; border-top:4px solid var(--c, var(--offline)); }
-  .card.offline { opacity:.72; }
-  .top { display:flex; justify-content:space-between; align-items:flex-start; }
-  .name { font-size:22px; font-weight:700; }
-  .role { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.1em; }
-  .wifi { font-size:12px; padding:3px 9px; border-radius:999px; border:1px solid var(--line);
-          color:var(--muted); white-space:nowrap; }
-  .wifi.on { color:#7ee2a1; border-color:#235c3a; }
-  .pct { font-size:54px; font-weight:800; line-height:1; margin:14px 0 8px; }
-  .pct small { font-size:16px; font-weight:500; color:var(--muted); margin-left:8px; }
-  .bar { height:10px; background:#0b0e13; border-radius:6px; overflow:hidden; }
-  .bar > i { display:block; height:100%; width:0; background:var(--c); transition:width .6s; }
-  .pill { display:inline-block; margin-top:12px; padding:4px 12px; border-radius:999px;
-          font-weight:600; font-size:14px; background:color-mix(in srgb, var(--c) 22%, transparent);
-          color:var(--c); }
-  .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:14px; }
-  .k { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.09em; }
-  .v { font-size:18px; font-weight:600; margin-top:2px; }
-  .sub { color:var(--muted); font-size:12px; margin-top:2px; }
-  .foot { margin-top:14px; color:var(--muted); font-size:12px; }
-  .warn { color:#ffb3b5; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 17px/1.35 var(--font); font-variant-numeric: tabular-nums;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right)
+             env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px;
+           max-width:1100px; margin:0 auto; padding:16px 16px 6px; }
+  h1 { margin:0; font-size:24px; font-weight:700; }
+  .meta { color:var(--dim); font-size:14px; margin-top:2px; }
+  button {
+    min-height:46px; padding:0 20px; font:inherit; font-weight:700; cursor:pointer;
+    color:var(--ink); background:transparent; border:2px solid var(--ink); border-radius:0;
+  }
+  button:active:not(:disabled) { background:var(--ink); color:var(--bg); }
+  button:disabled { opacity:.45; cursor:default; }
+  :focus-visible { outline:3px solid var(--charge); outline-offset:2px; }
+
+  .banner { max-width:1068px; margin:8px auto 0; padding:10px 12px; font-size:15px;
+            border-left:8px solid var(--charge); display:none; }
+  .banner.bad { border-left-color:var(--dead); }
+  @media (max-width:1100px) { .banner { margin-left:16px; margin-right:16px; } }
+
+  main { max-width:1100px; margin:0 auto; padding:0 16px 40px; }
+  .set h2 { margin:28px 0 4px; font-size:18px; font-weight:700; }
+  .units { display:grid; grid-template-columns:1fr; column-gap:32px; }
+  @media (min-width:720px) { .units { grid-template-columns:1fr 1fr; } }
+
+  .unit { --c:var(--idle); position:relative; padding:14px 0 16px 26px;
+          border-top:1px solid var(--rule); }
+  .unit::before { content:""; position:absolute; left:0; top:14px; bottom:16px; width:10px;
+                  background:var(--c); }
+  .s-battery  { --c:var(--battery); }
+  .s-charging { --c:var(--charge); }
+  .s-full     { --c:var(--full); }
+  .s-dead     { --c:var(--dead); }
+  .s-idle     { --c:var(--idle); }
+  .s-offline::before {
+    background:repeating-linear-gradient(135deg, var(--off) 0 5px, transparent 5px 10px);
+  }
+  .s-offline .pct, .s-offline .io dd { color:var(--dim); }
+
+  .head { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .name { margin:0; font-size:26px; font-weight:700; }
+  .wifi { display:inline-flex; align-items:center; gap:6px; font-size:15px; color:var(--dim); }
+  .wifi.on { color:var(--ink); }
+  .wifi svg { flex:none; }
+
+  .read { display:flex; align-items:flex-end; gap:16px; margin-top:6px; }
+  .pct { font-size:clamp(60px, 17vw, 88px); font-weight:700; line-height:.95; }
+  .pct .u { font-size:.4em; font-weight:600; margin-left:2px; color:var(--dim); }
+  .gauge { flex:1; display:flex; gap:3px; padding-bottom:9px; min-width:60px; }
+  .gauge i { flex:1; height:16px; background:var(--rule); }
+  .gauge i.on { background:var(--gc, var(--c)); }
+  .gauge.low { --gc:var(--dead); }
+
+  .state { margin-top:10px; font-size:22px; font-weight:700; color:var(--c); }
+  .s-battery .state, .s-offline .state { color:var(--ink); }
+  .sub { color:var(--dim); font-size:16px; }
+
+  .io { display:flex; gap:32px; margin:12px 0 0; }
+  .io div { min-width:0; }
+  .io dt { color:var(--dim); font-size:14px; }
+  .io dd { margin:0; font-size:24px; font-weight:700; }
+  .note { margin:12px 0 0; color:var(--dim); font-size:14px; }
+  .note b { color:var(--dead); font-weight:700; }
 </style>
 </head>
 <body>
 <header>
-  <h1>GYPSY · CART POWER</h1>
-  <div id="updated">connecting…</div>
+  <div>
+    <h1>Cart power</h1>
+    <div class="meta" id="updated" aria-live="polite">Connecting</div>
+  </div>
+  <button id="refresh" type="button">Refresh</button>
 </header>
-<div id="banner"></div>
+<div class="banner" id="banner" role="status"></div>
 <main id="main"></main>
 
 <script>
-const COLORS = { charging:'--charging', battery:'--battery', full:'--full', idle:'--idle',
-                 dead:'--dead', offline:'--offline' };
+const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g,
   c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const watts = v => v == null ? '—' : Math.round(v).toLocaleString() + ' W';
@@ -70,75 +113,102 @@ function ago(s) {
   if (s < 5400) return Math.round(s / 60) + ' min ago';
   return (s / 3600).toFixed(1) + ' h ago';
 }
+const WIFI = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' +
+  '<path d="M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0" ' +
+  'fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
+  '<circle cx="12" cy="19.5" r="1.6" fill="currentColor"/></svg>';
 
 function card(u) {
   const off = u.state === 'offline';
-  const color = COLORS[u.state] || '--offline';
   const pct = u.soc == null ? null : Math.round(u.soc);
-  let foot;
-  if (u.pending) foot = 'Waiting for first reading…';
-  else if (!off) foot = 'Live · connected to EcoFlow cloud';
-  else {
+  const lit = pct == null ? 0 : Math.ceil(pct / 10);
+  const low = !off && pct != null && pct <= 15 && u.state !== 'charging' && u.state !== 'full';
+  const gauge = Array.from({length: 10}, (_, i) => `<i class="${i < lit ? 'on' : ''}"></i>`).join('');
+
+  let sub = '';
+  if (u.state === 'battery') sub = u.time_label && u.time_label !== '—' ? u.time_label + ' left' : 'Time left unknown';
+  else if (u.state === 'charging' && u.time_sub) sub = u.time_sub;
+
+  let note = '';
+  if (u.pending) note = 'Waiting for first reading.';
+  else if (off) {
     const a = ago(u.age_s);
-    foot = a ? `Last online ${a}` : 'Last online: before this dashboard started';
-    if (pct != null) foot += ` · last known charge ${pct}%`;
-    if (pct != null && pct <= 5) foot += ' (was nearly empty)';
+    note = a ? 'Last online ' + a + '.' : 'Not seen online since this page started.';
+    if (pct != null) note += ' Last known charge ' + pct + '%' + (pct <= 5 ? ', nearly empty.' : '.');
   }
+  if (u.error) note += ` <b>Problem:</b> ${esc(u.error)}`;
+
   return `
-  <div class="card ${off ? 'offline' : ''}" style="--c:var(${color})">
-    <div class="top">
-      <div><div class="name">${esc(u.label)}</div><div class="role">${esc(u.role || '')}</div></div>
-      <div class="wifi ${u.online ? 'on' : ''}">${u.online ? '● WiFi connected' : '○ Not connected'}</div>
+  <article class="unit s-${esc(u.state)}">
+    <div class="head">
+      <h3 class="name">${esc(u.label)}</h3>
+      <span class="wifi ${u.online ? 'on' : ''}">${WIFI}${u.online ? 'Wi-Fi connected' : 'No Wi-Fi'}</span>
     </div>
-    <div class="pct">${pct == null ? '—' : pct + '%'}${u.soc_is_last_known ? '<small>last known</small>' : ''}</div>
-    <div class="bar"><i style="width:${pct == null ? 0 : pct}%"></i></div>
-    <div class="pill">${esc(u.state_label)}</div>
-    <div class="grid">
-      <div><div class="k">Time left</div><div class="v">${esc(u.time_label ?? '—')}</div>
-           ${u.time_sub ? `<div class="sub">${esc(u.time_sub)}</div>` : ''}</div>
-      <div><div class="k">Input</div><div class="v">${watts(u.watts_in)}</div></div>
-      <div><div class="k">Output</div><div class="v">${watts(u.watts_out)}</div></div>
+    <div class="read">
+      <div class="pct">${pct == null ? '—' : pct}<span class="u">%</span></div>
+      <div class="gauge ${low ? 'low' : ''}" aria-hidden="true">${gauge}</div>
     </div>
-    <div class="foot">${esc(foot)}${u.error ? `<div class="warn">⚠ ${esc(u.error)}</div>` : ''}</div>
-  </div>`;
+    <div class="state">${esc(u.state_label)}</div>
+    ${sub ? `<div class="sub">${esc(sub)}</div>` : ''}
+    <dl class="io">
+      <div><dt>In</dt><dd>${watts(u.watts_in)}</dd></div>
+      <div><dt>Out</dt><dd>${watts(u.watts_out)}</dd></div>
+    </dl>
+    ${note ? `<p class="note">${note}</p>` : ''}
+  </article>`;
 }
 
 function render(data) {
   const sets = {};
   for (const u of data.units) (sets[u.set || 'Other'] ||= []).push(u);
   const order = { sound: 0, video: 1 };
-  const html = Object.keys(sets).sort().map(k => {
+  $('#main').innerHTML = Object.keys(sets).sort().map(k => {
     const list = sets[k].sort((a, b) => (order[a.role] ?? 9) - (order[b.role] ?? 9));
     return `<section class="set"><h2>${k === 'Other' ? 'Other' : 'Set ' + esc(k)}</h2>
-            <div class="pair">${list.map(card).join('')}</div></section>`;
+            <div class="units">${list.map(card).join('')}</div></section>`;
   }).join('');
-  $('#main').innerHTML = html;
 }
-const $ = s => document.querySelector(s);
 
 function banner(msg, bad) {
   const b = $('#banner');
   b.style.display = msg ? 'block' : 'none';
-  b.className = bad ? 'bad' : '';
+  b.className = 'banner' + (bad ? ' bad' : '');
   b.textContent = msg || '';
+}
+
+function draw(d) {
+  render(d);
+  if (d.poll_error) {
+    banner('Cannot reach EcoFlow right now (' + d.poll_error + '). Showing the last data received, which may be out of date.', true);
+  } else if (d.poll_age_s != null && d.poll_age_s > d.poll_seconds * 3 + 5) {
+    banner('Data is ' + Math.round(d.poll_age_s) + ' seconds old. Updates have stalled.', false);
+  } else banner('');
+  $('#updated').textContent = d.poll_age_s == null ? 'Waiting for first update'
+    : 'Updated ' + (ago(d.poll_age_s) || '');
 }
 
 async function tick() {
   try {
     const r = await fetch('/api/status', { cache: 'no-store' });
-    const d = await r.json();
-    render(d);
-    if (d.poll_error) {
-      banner('Cannot reach EcoFlow cloud right now (' + d.poll_error + '). Showing the last data received; it may be out of date.', true);
-    } else if (d.poll_age_s != null && d.poll_age_s > d.poll_seconds * 3 + 5) {
-      banner('Data is ' + Math.round(d.poll_age_s) + ' s old; updates have stalled.', false);
-    } else banner('');
-    $('#updated').textContent = d.poll_age_s == null ? 'waiting for first update…'
-      : 'updated ' + (ago(d.poll_age_s) || '');
+    draw(await r.json());
   } catch (e) {
-    banner('Lost connection to the dashboard program on this computer. Is it still running?', true);
+    banner('Lost contact with the dashboard program on this computer. Check that it is still running.', true);
   }
 }
+
+$('#refresh').addEventListener('click', async () => {
+  const btn = $('#refresh');
+  btn.disabled = true; btn.textContent = 'Refreshing';
+  try {
+    const r = await fetch('/api/refresh', { method: 'POST' });
+    draw(await r.json());
+  } catch (e) {
+    banner('Lost contact with the dashboard program on this computer. Check that it is still running.', true);
+  } finally {
+    setTimeout(() => { btn.disabled = false; btn.textContent = 'Refresh'; }, 800);
+  }
+});
+
 tick(); setInterval(tick, 2000);
 </script>
 </body>

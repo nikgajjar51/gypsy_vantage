@@ -34,6 +34,15 @@ def make_server(poller, host, port):
             else:
                 self._send(404, b"not found", "text/plain")
 
+        def do_POST(self):
+            if self.path.split("?")[0] == "/api/refresh":
+                refreshed = poller.request_refresh()
+                snap = poller.snapshot()
+                snap["refreshed"] = refreshed
+                self._send(200, json.dumps(snap).encode(), "application/json")
+            else:
+                self._send(404, b"not found", "text/plain")
+
         def log_message(self, *args):  # keep the terminal quiet
             pass
 
@@ -50,7 +59,8 @@ def main():
         os.environ.get("ECOFLOW_SECRET_KEY"),
         os.environ.get("ECOFLOW_API_HOST", "https://api.ecoflow.com"),
     )
-    poller = Poller(client, fleet, settings["poll_seconds"], settings.get("soc_source", "pack"))
+    poller = Poller(client, fleet, settings["poll_seconds"], settings.get("soc_source", "pack"),
+                    settings.get("manual_refresh_min_gap_s", 3))
     poller.start()
 
     host, port = settings["host"], settings["port"]

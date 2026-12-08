@@ -20,14 +20,14 @@ APP = FastAPI()
 STATIC_DIR = Path(__file__).parent / "static"
 
 # Serve static assets (CSS, JS, images) if you add any later
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+APP.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
-@app.get("/api/status")
+@APP.get("/api/status")
 async def read_status():
     # Replace with your EcoFlow logic
     return {"status": "online"}
 
-@app.get("/")
+@APP.get("/")
 async def serve_dashboard():
     return FileResponse(STATIC_DIR / "index.html")
 

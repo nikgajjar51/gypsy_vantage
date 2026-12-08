@@ -5,6 +5,9 @@ import threading
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 from dotenv import load_dotenv
 
@@ -13,7 +16,20 @@ from gypsy.ecoflow.client import EcoFlowClient
 
 ROOT = Path(__file__).resolve().parents[2]
 INDEX = Path(__file__).resolve().parent / "static" / "index.html"
+APP = FastAPI()
+STATIC_DIR = Path(__file__).parent / "static"
 
+# Serve static assets (CSS, JS, images) if you add any later
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+@app.get("/api/status")
+async def read_status():
+    # Replace with your EcoFlow logic
+    return {"status": "online"}
+
+@app.get("/")
+async def serve_dashboard():
+    return FileResponse(STATIC_DIR / "index.html")
 
 def make_server(poller, host, port):
     class Handler(BaseHTTPRequestHandler):
